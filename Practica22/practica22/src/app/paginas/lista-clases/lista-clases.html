@@ -1,0 +1,108 @@
+<section class="pagina-clases">
+  <header class="encabezado">
+    <div>
+      <p class="sobretitulo">Panel de administración</p>
+      <h1>Catálogo de clases</h1>
+      <p class="descripcion">Consulta y administra las clases del gimnasio.</p>
+    </div>
+    <a class="boton-nueva" routerLink="/clases/nueva">+ Nueva clase</a>
+  </header>
+
+  <section class="resumen" aria-label="Resumen de clases">
+    <div class="resumen__dato">
+      <span class="resumen__numero">{{ catalogo.clasesVisibles().length }}</span>
+      <span class="resumen__texto">Clases mostradas</span>
+    </div>
+    <div class="resumen__dato">
+      <span class="resumen__numero">{{ catalogo.minutosTotales() }}</span>
+      <span class="resumen__texto">Minutos totales</span>
+    </div>
+    <div class="resumen__dato">
+      <span class="resumen__numero categoria-activa">{{ catalogo.categoriaElegida() }}</span>
+      <span class="resumen__texto">Filtro activo</span>
+    </div>
+  </section>
+
+  <div class="filtros" role="group" aria-label="Filtrar clases por categoría">
+    <button
+      type="button"
+      [class.activo]="catalogo.categoriaElegida() === 'todas'"
+      (click)="catalogo.cambiarCategoria('todas')"
+    >
+      Todas
+    </button>
+    @for (categoria of categorias; track categoria) {
+      <button
+        type="button"
+        [class.activo]="catalogo.categoriaElegida() === categoria"
+        (click)="catalogo.cambiarCategoria(categoria)"
+      >
+        {{ categoria }}
+      </button>
+    }
+  </div>
+
+  @if (catalogo.cargando()) {
+    <p class="vacio" role="status">Cargando clases…</p>
+  } @else if (catalogo.error(); as mensaje) {
+    <p class="aviso aviso--error" role="alert">{{ mensaje }}</p>
+  } @else {
+    <div class="tablero">
+      <section class="rejilla" aria-label="Clases disponibles">
+        @for (clase of catalogo.clasesVisibles(); track clase.id) {
+          <button
+            type="button"
+            class="clase-card"
+            [class.clase-card--activa]="catalogo.claseSeleccionada()?.id === clase.id"
+            [attr.aria-pressed]="catalogo.claseSeleccionada()?.id === clase.id"
+            (click)="catalogo.seleccionarClase(clase)"
+          >
+            <img [src]="catalogo.imagenUrl(clase.imagen)" [alt]="clase.nombre" />
+            <span class="clase-card__contenido">
+              <span class="clase-card__nombre">{{ clase.nombre }}</span>
+              <span class="clase-card__descripcion">{{ clase.descripcion }}</span>
+              <span class="etiquetas">
+                <span class="etiqueta" [class]="'etiqueta etiqueta--' + clase.categoria">
+                  {{ clase.categoria }}
+                </span>
+                <span class="etiqueta etiqueta--min">{{ clase.duracionMin }} min</span>
+                @if (clase.duracionMin >= 60) {
+                  <span class="etiqueta etiqueta--larga">Larga</span>
+                }
+              </span>
+            </span>
+          </button>
+        } @empty {
+          <p class="vacio">No hay clases en esta categoría.</p>
+        }
+      </section>
+
+      <aside class="detalle">
+        @if (catalogo.claseSeleccionada(); as seleccionada) {
+          <img [src]="catalogo.imagenUrl(seleccionada.imagen)" [alt]="seleccionada.nombre" />
+          <h2>{{ seleccionada.nombre }}</h2>
+          <p>{{ seleccionada.descripcion }}</p>
+          <div class="detalle__dato">
+            <span>Categoría</span>
+            <strong>{{ seleccionada.categoria }}</strong>
+          </div>
+          <div class="detalle__dato">
+            <span>Duración</span>
+            <strong>{{ seleccionada.duracionMin }} min</strong>
+          </div>
+
+          <div class="detalle__acciones">
+            <a class="boton-editar" [routerLink]="['/clases', seleccionada.id, 'editar']">
+              Editar
+            </a>
+            <button type="button" class="boton-eliminar" (click)="eliminarClase(seleccionada)">
+              Eliminar
+            </button>
+          </div>
+        } @else {
+          <p class="vacio">Selecciona una clase para ver su detalle.</p>
+        }
+      </aside>
+    </div>
+  }
+</section>

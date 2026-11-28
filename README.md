@@ -35,3 +35,7 @@
 ## Practica 19.
 
 ## Practica 20.
+
+## Practica 21.
+
+## Practica 22.
