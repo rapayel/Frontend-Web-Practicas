@@ -1,0 +1,86 @@
+<section class="pagina-formulario">
+  <header class="encabezado">
+    <div>
+      <p class="sobretitulo">Catálogo de clases</p>
+      <h1>Nueva clase</h1>
+      <p class="descripcion">Completa la información para agregarla al catálogo.</p>
+    </div>
+    <a class="boton-secundario" routerLink="/clases">Volver a clases</a>
+  </header>
+
+  <form
+    class="formulario"
+    [formGroup]="formulario"
+    (ngSubmit)="guardar()"
+    (input)="limpiarObjetoListo()"
+    (change)="limpiarObjetoListo()"
+    novalidate
+  >
+    <label>
+      Nombre
+      <input type="text" formControlName="nombre" autocomplete="off" />
+      @if (formulario.controls.nombre.touched && formulario.controls.nombre.hasError('required')) {
+        <span class="error">El nombre es obligatorio.</span>
+      } @else if (formulario.controls.nombre.touched && formulario.controls.nombre.hasError('minlength')) {
+        <span class="error">Escribe al menos 3 caracteres.</span>
+      }
+    </label>
+
+    <label>
+      Categoría
+      <select formControlName="categoria">
+        <option value="fuerza">Fuerza</option>
+        <option value="cardio">Cardio</option>
+        <option value="flexibilidad">Flexibilidad</option>
+      </select>
+    </label>
+
+    <label>
+      Descripción
+      <textarea rows="4" formControlName="descripcion"></textarea>
+      @if (formulario.controls.descripcion.touched && formulario.controls.descripcion.hasError('required')) {
+        <span class="error">La descripción es obligatoria.</span>
+      } @else if (formulario.controls.descripcion.touched && formulario.controls.descripcion.hasError('minlength')) {
+        <span class="error">Escribe al menos 10 caracteres.</span>
+      }
+    </label>
+
+    <label>
+      Duración (minutos)
+      <input type="number" min="1" max="240" formControlName="duracionMin" />
+      @if (
+        formulario.controls.duracionMin.touched &&
+        (formulario.controls.duracionMin.hasError('required') ||
+          formulario.controls.duracionMin.hasError('min') ||
+          formulario.controls.duracionMin.hasError('max'))
+      ) {
+        <span class="error">La duración debe ser de 1 a 240 minutos.</span>
+      }
+      @if (formulario.controls.duracionMin.touched && formulario.controls.duracionMin.hasError('multiploDeCinco')) {
+        <span class="error">La duración debe ser en bloques de 5 minutos.</span>
+      }
+    </label>
+
+    <label>
+      Ruta de imagen
+      <input type="text" formControlName="imagen" placeholder="/img/clase-01.jpg" />
+      @if (formulario.controls.imagen.touched && formulario.controls.imagen.hasError('required')) {
+        <span class="error">La ruta de imagen es obligatoria.</span>
+      }
+    </label>
+
+    <div class="acciones">
+      <a class="boton-secundario" routerLink="/clases">Cancelar</a>
+      <button class="boton-guardar" type="submit">Preparar objeto</button>
+    </div>
+  </form>
+
+  @if (objetoListo(); as objeto) {
+    <section class="resultado" role="status" aria-live="polite">
+      <h2>Objeto listo para enviar</h2>
+      <p>No se envió ninguna petición. Este es el objeto que se mandaría a la API:</p>
+      <pre>{{ objeto | json }}</pre>
+      <a class="boton-secundario" routerLink="/clases">Volver al catálogo</a>
+    </section>
+  }
+</section>
