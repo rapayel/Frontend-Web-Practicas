@@ -1,0 +1,16 @@
+<header class="navbar">
+  <div class="logo">Gimnasio ITSON</div>
+  <nav class="nav-links" aria-label="Navegación principal">
+    <a routerLink="/clases" routerLinkActive="activo">Clases</a>
+    <a routerLink="/horarios" routerLinkActive="activo">Horarios</a>
+    <a routerLink="/miembros" routerLinkActive="activo">Miembros</a>
+  </nav>
+  <div class="usuario-info">
+    <span>{{ sesion.usuario()?.nombre }}</span>
+    <button type="button" (click)="sesion.salir()">Salir</button>
+  </div>
+</header>
+
+<main class="contenido">
+  <router-outlet />
+</main>
